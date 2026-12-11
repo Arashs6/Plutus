@@ -18,7 +18,7 @@ public class MoneyTests
 
         // Assert
         money.Amount.Should().Be(amount);
-        money.Currency.Should().Be("IRR");
+        money.Currency.ThreeLetterCode.Should().Be("IRR");
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class MoneyTests
 
         // Assert
         money.Amount.Should().Be(0m);
-        money.Currency.Should().Be("IRR");
+        money.Currency.ThreeLetterCode.Should().Be("IRR");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class MoneyTests
 
         // Assert
         zero.Amount.Should().Be(0m);
-        zero.Currency.Should().Be("USD");
+        zero.Currency.ThreeLetterCode.Should().Be("USD");
     }
 
     #endregion

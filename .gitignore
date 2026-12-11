@@ -3,5 +3,6 @@ bin/
 obj/
 *.user
 *.suo
-*.ncrunchsolution
-*.ncrunchproject
+*.ncrunch*
+.NCrunch_*/
+_NCrunch_*/
