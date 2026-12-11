@@ -14,7 +14,7 @@ public class MoneyTests
         const decimal amount = 150_000m;
 
         // Act
-        var money = new Money(amount, " irr ");
+        var money = new Money(amount, Currency.WithThreeLetterCode(" irr "));
 
         // Assert
         money.Amount.Should().Be(amount);
@@ -25,7 +25,7 @@ public class MoneyTests
     public void Constructor_WithZeroAmount_ShouldSucceed()
     {
         // Act
-        var money = new Money(0m, "IRR");
+        var money = new Money(0m,  Currency.WithThreeLetterCode("IRR"));
 
         // Assert
         money.Amount.Should().Be(0m);
@@ -36,7 +36,7 @@ public class MoneyTests
     public void Constructor_WhenAmountIsNegative_ShouldThrowDomainException()
     {
         // Act
-        var act = () => new Money(-1m, "IRR");
+        var act = () => new Money(-1m, Currency.WithThreeLetterCode("IRR"));
 
         // Assert
         act.Should().Throw<DomainException>()
@@ -50,7 +50,7 @@ public class MoneyTests
     public void Constructor_WhenCurrencyIsNullOrWhiteSpace_ShouldThrowDomainException(string? invalidCurrency)
     {
         // Act
-        var act = () => new Money(1000m, invalidCurrency!);
+        var act = () => new Money(1000m, Currency.WithThreeLetterCode(invalidCurrency!));
 
         // Assert
         act.Should().Throw<DomainException>()
@@ -65,7 +65,7 @@ public class MoneyTests
     public void Zero_WithValidCurrency_ShouldReturnZeroMoneyWithNormalizedCurrency()
     {
         // Act
-        var zero = Money.Zero("usd");
+        var zero = Money.Zero(Currency.WithThreeLetterCode("usd"));
 
         // Assert
         zero.Amount.Should().Be(0m);
@@ -80,8 +80,8 @@ public class MoneyTests
     public void Equality_WhenAmountAndNormalizedCurrencyAreEqual_ShouldBeEqual()
     {
         // Arrange
-        var first = new Money(50_000m, "IRR");
-        var second = new Money(50_000m, " irr ");
+        var first = new Money(50_000m, Currency.WithThreeLetterCode("IRR"));
+        var second = new Money(50_000m, Currency.WithThreeLetterCode(" irr "));
 
         // Act & Assert
         first.Should().Be(second);
@@ -94,8 +94,8 @@ public class MoneyTests
     public void Equality_WhenAmountsDiffer_ShouldNotBeEqual()
     {
         // Arrange
-        var first = new Money(1000m, "IRR");
-        var second = new Money(2000m, "IRR");
+        var first = new Money(1000m, Currency.WithThreeLetterCode("IRR"));
+        var second = new Money(2000m, Currency.WithThreeLetterCode("IRR"));
 
         // Act & Assert
         first.Should().NotBe(second);
@@ -106,8 +106,8 @@ public class MoneyTests
     public void Equality_WhenCurrenciesDiffer_ShouldNotBeEqual()
     {
         // Arrange
-        var first = new Money(1000m, "IRR");
-        var second = new Money(1000m, "USD");
+        var first = new Money(1000m, Currency.WithThreeLetterCode("IRR"));
+        var second = new Money(1000m, Currency.WithThreeLetterCode("USD"));
 
         // Act & Assert
         first.Should().NotBe(second);
@@ -122,14 +122,14 @@ public class MoneyTests
     public void Add_WithSameCurrency_ShouldReturnNewMoneyWithSum()
     {
         // Arrange
-        var first = new Money(10_000m, "IRR");
-        var second = new Money(25_000m, "irr");
+        var first = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
+        var second = new Money(25_000m, Currency.WithThreeLetterCode("irr"));
 
         // Act
         var result = first.Add(second);
 
         // Assert
-        result.Should().Be(new Money(35_000m, "IRR"));
+        result.Should().Be(new Money(35_000m,  Currency.WithThreeLetterCode("IRR")));
         first.Amount.Should().Be(10_000m);
     }
 
@@ -137,7 +137,7 @@ public class MoneyTests
     public void Add_WhenMoneyIsNull_ShouldThrowDomainException()
     {
         // Arrange
-        var first = new Money(10_000m, "IRR");
+        var first = new Money(10_000m,Currency.WithThreeLetterCode("IRR"));
 
         // Act
         var act = () => first.Add(null!);
@@ -151,8 +151,8 @@ public class MoneyTests
     public void Add_WithDifferentCurrencies_ShouldThrowDomainException()
     {
         // Arrange
-        var irr = new Money(10_000m, "IRR");
-        var usd = new Money(10m, "USD");
+        var irr = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
+        var usd = new Money(10m, Currency.WithThreeLetterCode("USD"));
 
         // Act
         var act = () => irr.Add(usd);
@@ -170,14 +170,14 @@ public class MoneyTests
     public void Subtract_WithSameCurrencyAndSufficientAmount_ShouldReturnNewMoneyWithDifference()
     {
         // Arrange
-        var first = new Money(30_000m, "IRR");
-        var second = new Money(12_000m, "IRR");
+        var first = new Money(30_000m, Currency.WithThreeLetterCode("IRR"));
+        var second = new Money(12_000m, Currency.WithThreeLetterCode("IRR"));
 
         // Act
         var result = first.Subtract(second);
 
         // Assert
-        result.Should().Be(new Money(18_000m, "IRR"));
+        result.Should().Be(new Money(18_000m, Currency.WithThreeLetterCode("IRR")));
         first.Amount.Should().Be(30_000m);
     }
 
@@ -185,21 +185,21 @@ public class MoneyTests
     public void Subtract_WithEqualAmounts_ShouldReturnZeroMoney()
     {
         // Arrange
-        var first = new Money(10_000m, "IRR");
-        var second = new Money(10_000m, "IRR");
+        var first = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
+        var second = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
 
         // Act
         var result = first.Subtract(second);
 
         // Assert
-        result.Should().Be(Money.Zero("IRR"));
+        result.Should().Be(Money.Zero(Currency.WithThreeLetterCode("IRR")));
     }
 
     [Fact]
     public void Subtract_WhenMoneyIsNull_ShouldThrowDomainException()
     {
         // Arrange
-        var first = new Money(10_000m, "IRR");
+        var first = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
 
         // Act
         var act = () => first.Subtract(null!);
@@ -213,8 +213,8 @@ public class MoneyTests
     public void Subtract_WithDifferentCurrencies_ShouldThrowDomainException()
     {
         // Arrange
-        var irr = new Money(10_000m, "IRR");
-        var usd = new Money(5m, "USD");
+        var irr = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
+        var usd = new Money(5m, Currency.WithThreeLetterCode("   USD"));
 
         // Act
         var act = () => irr.Subtract(usd);
@@ -228,8 +228,8 @@ public class MoneyTests
     public void Subtract_WhenResultWouldBeNegative_ShouldThrowDomainException()
     {
         // Arrange
-        var smaller = new Money(10_000m, "IRR");
-        var larger = new Money(25_000m, "IRR");
+        var smaller = new Money(10_000m, Currency.WithThreeLetterCode("IRR"));
+        var larger = new Money(25_000m, Currency.WithThreeLetterCode("IRR"));
 
         // Act
         var act = () => smaller.Subtract(larger);
