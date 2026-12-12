@@ -21,6 +21,13 @@ public sealed record Money
 	public Currency Currency { get; }
 
 	public static Money Zero(Currency currency) => new(0m, currency);
+	public bool IsPositive() => Amount > 0;
+
+	public Money EnsurePositiveFor<TOwner>() where TOwner:class
+	{
+		DomainException.ThrowIf(!IsPositive(), $"{typeof(TOwner).Name} amount must be greater than zero.");
+		return this;
+	}
 
 	public Money Add(Money money)
 	{
@@ -53,6 +60,6 @@ public sealed record Money
 
 	private static void ThrowForNegativeValue(decimal amount)
 	{
-		DomainException.ThrowIf(amount < 0, "Amount cannot be negative.");
+		DomainException.ThrowIf(amount < 0, "Money cannot be negative.");
 	}
 }

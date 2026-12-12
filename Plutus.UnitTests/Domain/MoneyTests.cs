@@ -40,7 +40,7 @@ public class MoneyTests
 
         // Assert
         act.Should().Throw<DomainException>()
-            .WithMessage("Amount cannot be negative.");
+            .WithMessage("Money cannot be negative.");
     }
 
     [Theory]
