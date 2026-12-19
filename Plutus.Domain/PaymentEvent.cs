@@ -24,7 +24,6 @@ public class PaymentEvent
 		CreateDate = TimeProvider.System.GetUtcNow();
 		State = new DraftState();
 	}
-
 	public void AddPaymentOrders(List<PaymentOrder> paymentOrder)
 	{
 		State.EnsurePaymentCanOperate();
