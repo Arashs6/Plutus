@@ -4,7 +4,7 @@ public sealed record Currency
 {
 	public string ThreeLetterCode { get;private init; }
 
-	private Currency(string threeLetterCode)
+	public Currency(string threeLetterCode)
 	{
 		DomainException.ThrowIf(string.IsNullOrWhiteSpace(threeLetterCode), "Currency cannot be null or whitespace.");
 		var trimmed = threeLetterCode.Trim();
