@@ -2,7 +2,7 @@
 
 namespace Plutus.Domain;
 
-public class PaymentEvent
+public class Payment
 {
 	private readonly List<PaymentOrder> _paymentOrders = [];
 	public Guid Id { get; private init; }
@@ -11,11 +11,11 @@ public class PaymentEvent
 	public DateTimeOffset CreateDate { get; private init; }
 	public PaymentState State { get; private set; }
 	public IReadOnlyList<PaymentOrder> PaymentOrders => _paymentOrders.AsReadOnly();
-	private PaymentEvent() { }
-	public PaymentEvent(Guid partyId, Money money)
+	private Payment() { }
+	public Payment(Guid partyId, Money money)
 	{
 		DomainException.ThrowIfNull(money, "Money can not be null")
-			.EnsurePositiveFor<PaymentEvent>();
+			.EnsurePositiveFor<Payment>();
 
 		DomainException.ThrowIf(partyId == Guid.Empty, "partyId == Guid.Empty");
 		Id = Guid.NewGuid();
@@ -34,7 +34,7 @@ public class PaymentEvent
 		DomainException.ThrowIf(paymentOrder.Any(a => a.Money.Currency != Money.Currency), "Currency should be equals");
 		DomainException.ThrowIf(paymentOrder.GroupBy(a => a.SellerId).Count() < paymentOrder.Count, "Duplicate seller");
 		DomainException.ThrowIf(paymentOrder.Sum(a => a.Money.Amount) != Money.Amount, "item amount should be equal to total amount");
-		DomainException.ThrowIf(paymentOrder.Any(a => a.PaymentEventId != Id), "Payment order should has same payment event id");
+		DomainException.ThrowIf(paymentOrder.Any(a => a.PaymentId != Id), "Payment order should has same payment id");
 		_paymentOrders.AddRange(paymentOrder);
 	}
 

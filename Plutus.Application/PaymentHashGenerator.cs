@@ -9,7 +9,7 @@ using Plutus.Domain;
 namespace Plutus.Application
 {
 	
-	internal static class PaymentEvenHashGenerator
+	internal static class PaymentHashGenerator
 	{
 		private static readonly string DecimalFormat = "0." + new string('#', 28);
 		private static string NormalizeGuid(Guid value) => value.ToString("D");
@@ -18,7 +18,7 @@ namespace Plutus.Application
 		{
 			WriteIndented = false
 		};
-		public static byte[] GenerateHash(CreatePaymentEventCommand paymentCommand)
+		public static byte[] GenerateHash(CreatePaymentCommand paymentCommand)
 		{
 			var request = new CanonicalPaymentCommand()
 			{
@@ -68,7 +68,7 @@ namespace Plutus.Application
 		Guid SellerId,
 		decimal Amount);
 
-	public sealed record CreatePaymentEventCommand(
+	public sealed record CreatePaymentCommand(
 		string SourceClient,
 		Guid ReferenceId,
 		Guid PartyId,
