@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Plutus.Application.Contract;
+using Plutus.Domain;
 using Pulutus.Framework;
 
 namespace Plutus.Application
@@ -10,7 +11,23 @@ namespace Plutus.Application
 	{
 		public Task Handle(CreatePaymentCommand command)
 		{
-			throw new NotImplementedException();
+			ArgumentNullException.ThrowIfNull(command);
+			ArgumentNullException.ThrowIfNull(command.Orders);
+
+			var currency = new Currency(command.Currency);
+			var amount = new Money(command.TotalAmount, currency);
+			var payment = new Payment(command.PartyId, amount);
+			
+			payment.AddPaymentOrders(CreatePaymentOrders(command, payment, currency));
+
+		
+			
+			return Task.CompletedTask;
+		}
+
+		private static List<PaymentOrder> CreatePaymentOrders(CreatePaymentCommand command, Payment payment, Currency currency)
+		{
+			return command.Orders.Select(a=>new PaymentOrder(payment.Id,a.SellerId, new Money(a.Amount, currency))).ToList();
 		}
 	}
 }
