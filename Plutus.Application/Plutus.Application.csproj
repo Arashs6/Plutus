@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Plutus.Application.Contract\Plutus.Application.Contract.csproj" />
     <ProjectReference Include="..\Plutus.Domain\Plutus.Domain.csproj" />
+    <ProjectReference Include="..\Pulutus.Framework\Pulutus.Framework.csproj" />
   </ItemGroup>
 
   <ItemGroup>

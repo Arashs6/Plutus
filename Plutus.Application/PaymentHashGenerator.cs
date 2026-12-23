@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
-using Plutus.Domain;
+using Plutus.Application.Contract;
 
 namespace Plutus.Application
 {
@@ -47,32 +44,4 @@ namespace Plutus.Application
 		private static string NormalizeDecimal(decimal value) =>
 			(value == 0m ? 0m : value).ToString(DecimalFormat, CultureInfo.InvariantCulture);
 	}
-
-	public record CanonicalPaymentCommand
-	{
-		
-		public string Id { get; set; }
-		public string PartyId { get; set; }
-		public string Amount { get; set; }
-		public string Currency { get; set; }
-		public List<CanonicalPaymentOrderCommand> Type { get; set; }
-	}
-
-	public class CanonicalPaymentOrderCommand
-	{
-		public Guid SellerId { get;  set; }
-		public string Amount { get; set; }
-	}
-
-	public sealed record PaymentOrderItem(
-		Guid SellerId,
-		decimal Amount);
-
-	public sealed record CreatePaymentCommand(
-		string SourceClient,
-		Guid ReferenceId,
-		Guid PartyId,
-		decimal TotalAmount,
-		string Currency,
-		IReadOnlyList<PaymentOrderItem> Orders);
 }
