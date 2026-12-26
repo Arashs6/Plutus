@@ -16,18 +16,16 @@ namespace Plutus.Application
 
 			var currency = new Currency(command.Currency);
 			var amount = new Money(command.TotalAmount, currency);
-			var payment = new Payment(command.PartyId, amount);
+			var payment = new Payment(PartyId.From(command.PartyId), amount);
 			
 			payment.AddPaymentOrders(CreatePaymentOrders(command, payment, currency));
 
-		
-			
 			return Task.CompletedTask;
 		}
 
 		private static List<PaymentOrder> CreatePaymentOrders(CreatePaymentCommand command, Payment payment, Currency currency)
 		{
-			return command.Orders.Select(a=>new PaymentOrder(payment.Id,a.SellerId, new Money(a.Amount, currency))).ToList();
+			return command.Orders.Select(a=>new PaymentOrder(SellerId.From(a.SellerId), payment.PaymentId, new Money(a.Amount, currency))).ToList();
 		}
 	}
 }

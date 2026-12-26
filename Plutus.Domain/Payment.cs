@@ -1,24 +1,25 @@
 ﻿using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
 
 namespace Plutus.Domain;
 
 public class Payment
 {
 	private readonly List<PaymentOrder> _paymentOrders = [];
-	public Guid Id { get; private init; }
-	public Guid PartyId { get; private set; }
+	public PaymentId PaymentId { get; private init; }
+	public PartyId PartyId { get; private set; }
 	public Money Money { get; private set; }
 	public DateTimeOffset CreateDate { get; private init; }
 	public PaymentState State { get; private set; }
 	public IReadOnlyList<PaymentOrder> PaymentOrders => _paymentOrders.AsReadOnly();
 	private Payment() { }
-	public Payment(Guid partyId, Money money)
+	public Payment(PartyId partyId, Money money)
 	{
 		DomainException.ThrowIfNull(money, "Money can not be null")
 			.EnsurePositiveFor<Payment>();
 
-		DomainException.ThrowIf(partyId == Guid.Empty, "partyId == Guid.Empty");
-		Id = Guid.NewGuid();
+		DomainException.ThrowIf(partyId.Value == Guid.Empty, "PartyId cannot be empty.");
+		PaymentId = PaymentId.New();
 		PartyId = partyId;
 		Money = money;
 		CreateDate = TimeProvider.System.GetUtcNow();
@@ -34,7 +35,7 @@ public class Payment
 		DomainException.ThrowIf(paymentOrder.Any(a => a.Money.Currency != Money.Currency), "Currency should be equals");
 		DomainException.ThrowIf(paymentOrder.GroupBy(a => a.SellerId).Count() < paymentOrder.Count, "Duplicate seller");
 		DomainException.ThrowIf(paymentOrder.Sum(a => a.Money.Amount) != Money.Amount, "item amount should be equal to total amount");
-		DomainException.ThrowIf(paymentOrder.Any(a => a.PaymentId != Id), "Payment order should has same payment id");
+		DomainException.ThrowIf(paymentOrder.Any(a => a.PaymentId != PaymentId), "Payment order should has same payment id");
 		_paymentOrders.AddRange(paymentOrder);
 	}
 
@@ -77,6 +78,23 @@ public class PendingState : PaymentState
 public class CanceledState : PaymentState
 {
 	public override PaymentStatus PaymentStatus => PaymentStatus.Canceled;
+}
+
+public readonly record struct PaymentId : IEntityId<Guid, PaymentId>
+{
+	public Guid Value { get; }
+
+	private PaymentId(Guid value)
+	{
+		DomainException.ThrowIf(value == Guid.Empty, "PaymentId cannot be empty.");
+		Value = value;
+	}
+
+	public static PaymentId New() => new(Guid.CreateVersion7());
+
+	public static PaymentId From(Guid value) => new(value);
+
+	public override string ToString() => Value.ToString("D");
 }
 
 
